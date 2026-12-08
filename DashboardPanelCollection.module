@@ -340,7 +340,8 @@ class DashboardPanelCollection extends DashboardPanel
             return $this->collection->has($page);
         }
 
-        $selectors = $this->wire(new Selectors($selectorString));
+        $selectors = $this->wire(new Selectors());
+        $selectors->init($selectorString);
         foreach ($selectors as $selector) {
             if (in_array($selector->field(), ['limit', 'start'], true)) {
                 $selectors->remove($selector);
