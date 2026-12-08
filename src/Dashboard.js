@@ -13,6 +13,9 @@ class Dashboard {
 
   init() {
     this.url = document.location.pathname + document.location.search;
+    const $dashboard = $('.Dashboard[data-csrf-name]');
+    const csrfName = $dashboard.attr('data-csrf-name');
+    this.csrf = csrfName ? { [csrfName]: $dashboard.attr('data-csrf-value') } : {};
     this.$panels = $(this.selectors.panel);
     this.$tabs = $(this.selectors.tabs);
 
@@ -123,6 +126,7 @@ class Dashboard {
       dashboard: 1,
       key,
       panel,
+      ...this.csrf,
       ...(params || {})
     };
 

@@ -3,6 +3,9 @@
 use ProcessWire\Field;
 use ProcessWire\Page;
 use ProcessWire\PageArray;
+use ProcessWire\SelectorEqual;
+use ProcessWire\Selectors;
+use ProcessWire\WirePermissionException;
 use function ProcessWire\__;
 
 // Include abstract panel base class
@@ -227,64 +230,70 @@ class DashboardPanelCollection extends DashboardPanel
     {
         if (!$this->config->ajax) return;
 
+        // WireInput strips nested arrays with the default wireInputArrayDepth setting.
         $actions = $_POST['actions'] ?? null;
-        if (!$actions) return;
+        if (!$actions || !is_array($actions)) return;
+
+        if (!$this->session->CSRF->hasValidToken()) {
+            throw new WirePermissionException($this->_('Invalid request token'));
+        }
 
         $changed = false;
 
         foreach ($actions as $action => $pages) {
+            if (!is_string($action) || !is_array($pages) || !$this->isActionEnabled($action)) {
+                continue;
+            }
             foreach ($pages as $pageId => $value) {
-                $page = $this->pages->get($pageId);
-                if (!$page->id) {
+                if (!ctype_digit((string) $pageId) || !is_scalar($value)) {
                     continue;
                 }
-                try {
-                    switch ($action) {
-                    case 'publish':
-                        $publish = !!$value;
-                        $published = !$page->isUnpublished();
-                        if ($page->publishable() && $publish && !$published) {
-                            $page->removeStatus(Page::statusUnpublished);
-                            $page->save('status');
-                            $changed = true;
-                        }
-                        if (!$publish && $published) {
-                            $page->addStatus(Page::statusUnpublished);
-                            $page->save('status');
-                            $changed = true;
-                        }
-                        break;
-                    case 'show':
-                        $show = !!$value;
-                        $visible = !$page->isHidden();
-                        if ($page->editable() && $show && !$visible) {
-                            $page->removeStatus(Page::statusHidden);
-                            $page->save('status');
-                            $changed = true;
-                        }
-                        if (!$show && $visible) {
-                            $page->addStatus(Page::statusHidden);
-                            $page->save('status');
-                            $changed = true;
-                        }
-                        break;
-                    case 'trash':
-                        $trash = !!$value;
-                        $trashed = $page->isTrash();
-                        if ($trash && !$trashed) { // $page->trashable()
-                            $this->pages->trash($page);
-                            $changed = true;
-                        }
-                        if (!$trash && $trashed) { // $page->restorable()
-                            $this->pages->restore($page);
-                            $changed = true;
-                        }
-                        break;
+                $page = $this->pages->get((int) $pageId);
+                if (!$page->id || !$this->collectionContains($page)) {
+                    continue;
+                }
+                switch ($action) {
+                case 'publish':
+                    if (!$page->publishable()) break;
+                    $publish = !!$value;
+                    $published = !$page->isUnpublished();
+                    if ($publish && !$published) {
+                        $page->removeStatus(Page::statusUnpublished);
+                        $page->save('status');
+                        $changed = true;
                     }
-                } catch (\Throwable $th) {
-                    echo $th->getMessage();
-                    die();
-                    throw $th;
+                    if (!$publish && $published) {
+                        $page->addStatus(Page::statusUnpublished);
+                        $page->save('status');
+                        $changed = true;
+                    }
+                    break;
+                case 'show':
+                    if (!$page->editable()) break;
+                    $show = !!$value;
+                    $visible = !$page->isHidden();
+                    if ($show && !$visible) {
+                        $page->removeStatus(Page::statusHidden);
+                        $page->save('status');
+                        $changed = true;
+                    }
+                    if (!$show && $visible) {
+                        $page->addStatus(Page::statusHidden);
+                        $page->save('status');
+                        $changed = true;
+                    }
+                    break;
+                case 'trash':
+                    $trash = !!$value;
+                    if ($trash && $page->trashable()) {
+                        $this->pages->trash($page);
+                        $changed = true;
+                    }
+                    if (!$trash && $page->restorable()) {
+                        $this->pages->restore($page);
+                        $changed = true;
+                    }
+                    break;
                 }
             }
         }
@@ -293,6 +302,53 @@ class DashboardPanelCollection extends DashboardPanel
         if ($changed) {
             $this->refetchCollection();
         }
+    }
+
+    /**
+     * Check if an action was enabled in the panel config: via `actions` option or status toggle columns.
+     */
+    protected function isActionEnabled($action)
+    {
+        switch ($action) {
+        case 'trash':
+            return is_array($this->actions) && in_array('trash', $this->actions, true);
+        case 'publish':
+            return $this->hasColumn('published__');
+        case 'show':
+            return $this->hasColumn('visible__');
+        default:
+            return false;
+        }
+    }
+
+    protected function hasColumn($column)
+    {
+        return array_key_exists($column, $this->columns) || in_array($column, $this->columns, true);
+    }
+
+    /**
+     * Check if a page is part of the collection, across all pagination pages.
+     */
+    protected function collectionContains(Page $page)
+    {
+        if (!($this->collection instanceof PageArray)) {
+            return false;
+        }
+
+        $selectorString = $this->collection->getSelectors(true);
+        if (!$selectorString) {
+            return $this->collection->has($page);
+        }
+
+        $selectors = $this->wire(new Selectors($selectorString));
+        foreach ($selectors as $selector) {
+            if (in_array($selector->field(), ['limit', 'start'], true)) {
+                $selectors->remove($selector);
+            }
+        }
+        $selectors->add(new SelectorEqual('id', $page->id));
+
+        return $this->pages->count($selectors) > 0;
     }
 
     public function setup()
@@ -518,7 +574,7 @@ class DashboardPanelCollection extends DashboardPanel
                     'href' => '#',
                     'label' => $this->_('Trash'),
                     'icon' => ['trash', 'trash-can'],
-                    // 'disabled' => $page->isTrash() || !$page->trashable,
+                    'disabled' => !$page->trashable(),
                     'attributes' => [
                         'data-action'  => "[trash][{$page}]",
                         'data-action-value'  => "1",
@@ -646,11 +702,13 @@ class DashboardPanelCollection extends DashboardPanel
 
         $active = !$page->hasStatus($statusFlag);
         $checked = $active ? 'checked' : '';
+        $allowed = $action === 'publish' ? $page->publishable() : $page->editable();
+        $disabled = $allowed ? '' : 'disabled';
         $tooltip = $active ? $labelActive : $labelInactive;
 
         return "
             <label class='uk-switch tooltip' for='page-{$status}-{$page}' title='{$tooltip}'>
-                <input type='checkbox' id='page-{$status}-{$page}' name='actions[{$action}][{$page}]' value='1' {$checked}>
+                <input type='checkbox' id='page-{$status}-{$page}' name='actions[{$action}][{$page}]' value='1' {$checked} {$disabled}>
                 <div class='uk-switch-slider'></div>
             </label>
         ";

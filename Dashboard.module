@@ -265,6 +265,10 @@ class Dashboard extends Process implements Module
             'panels'   => $this->renderPanels($this->panels),
             'texts'    => $this->texts,
             'version'  => $this->version,
+            'csrf'     => (object) [
+                'name'  => $this->session->CSRF->getTokenName(),
+                'value' => $this->session->CSRF->getTokenValue(),
+            ],
         ]);
     }
 

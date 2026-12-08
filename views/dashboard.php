@@ -1,6 +1,8 @@
 <div
     class="Dashboard"
     data-icons="<?= $settings->displayIcons ? 'true' : 'false' ?>"
+    data-csrf-name="<?= $csrf->name ?>"
+    data-csrf-value="<?= $csrf->value ?>"
 >
     <?php if ($panels) { ?>
         <div class="Dashboard__panels">
