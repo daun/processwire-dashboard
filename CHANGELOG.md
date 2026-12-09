@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.2] - 2026-12-09
+
+- Check user permissions, panel config and CSRF token before running collection panel actions (#70)
+- Bump tooling dependencies
+
 ## [1.6.1] - 2026-06-15
 
 - Fix date output format fallback chain
