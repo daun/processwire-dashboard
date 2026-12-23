@@ -4,7 +4,7 @@
   "description": "Configurable dashboard for ProcessWire's admin interface",
   "scripts": {
     "dev": "parcel src/*.js src/*.css --dist-dir . --no-source-maps --no-hmr",
-    "build": "parcel build src/*.js src/*.css --dist-dir . --no-source-maps",
+    "build": "parcel build src/*.js src/*.css --dist-dir . --no-source-maps --no-cache",
     "bump": "bump package.json package-lock.json VERSION *.module --commit \"Release v%s\" --tag \"v\"",
     "docs": "docsify serve docs"
   },
