@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.0] - 2026-12-23
+
+- Allow customizing panel shadow, outline and border radius via CSS custom properties
+- Make icon rendering compatible with FontAwesome 7
+- Bump tooling dependencies
+
 ## [1.6.2] - 2026-12-09
 
 - Check user permissions, panel config and CSRF token before running collection panel actions (#70)
@@ -292,6 +298,8 @@ Chart panel improvements:
 
 - Initial public release
 
+[1.7.0]: https://github.com/daun/processwire-dashboard/releases/tag/v1.7.0
+[1.6.2]: https://github.com/daun/processwire-dashboard/releases/tag/v1.6.2
 [1.6.1]: https://github.com/daun/processwire-dashboard/releases/tag/v1.6.1
 [1.6.0]: https://github.com/daun/processwire-dashboard/releases/tag/v1.6.0
 [1.5.9]: https://github.com/daun/processwire-dashboard/releases/tag/v1.5.9
