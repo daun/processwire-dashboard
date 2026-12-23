@@ -47,12 +47,12 @@
   span + span {
     min-width: 0px;
   }
-  .fa {
+  i[class*='fa-'] {
     font-size: var(--dashboard-fontsize-icon) !important;
     margin-right: .5em;
     color: var(--dashboard-color-icon);
   }
-  a:hover .fa {
+  a:hover i[class*='fa-'] {
     color: inherit;
   }
 }

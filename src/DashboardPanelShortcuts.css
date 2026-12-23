@@ -20,12 +20,12 @@
   span + span {
     min-width: 0px;
   }
-  .fa {
+  i[class*='fa-'] {
     margin-right: .5em;
     font-size: var(--dashboard-fontsize-icon) !important;
     color: var(--dashboard-color-icon);
   }
-  a:hover .fa {
+  a:hover i[class*='fa-'] {
     color: inherit;
   }
   .summary {

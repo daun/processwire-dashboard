@@ -58,6 +58,9 @@
 
 .DashboardTableColumn__page_icon {
   width: 40px;
+  i[class*='fa-'] {
+    color: var(--dashboard-color-icon);
+  }
 }
 
 /* Image column */
