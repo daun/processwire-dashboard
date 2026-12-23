@@ -46,6 +46,7 @@
 
   /* Panels */
   --dashboard-card-shadow: 0 5px 15px rgba(0,0,0,.08);
+  --dashboard-card-outline: none;
   --dashboard-card-border-radius: 4px;
   --dashboard-card-padding-content-x: 20px;
   --dashboard-card-padding-content-y: 20px;
@@ -343,9 +344,13 @@ body.Dashboard {
 
   &:not(.Dashboard__group) {
     overflow: hidden;
-    /* &, &:hover {
-      border: 1px solid var(--pw-border-color) !important;
-    } */
+  }
+
+  /* The admin theme loads later and forces its own shadow and no outline, also on hover */
+  &.uk-card.uk-card-default {
+    border-radius: var(--dashboard-card-border-radius);
+    box-shadow: var(--dashboard-card-shadow);
+    outline: var(--dashboard-card-outline) !important;
   }
 
   .uk-card-title {
@@ -391,9 +396,10 @@ body.Dashboard {
     }
   }
 
-  &[data-style-minimal='true'] {
+  &.uk-card.uk-card-default[data-style-minimal='true'] {
     background: transparent;
     box-shadow: none;
+    outline: none !important;
     border-radius: 0;
     .uk-card-header,
     .uk-card-footer {
