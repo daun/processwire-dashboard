@@ -39,3 +39,21 @@ wire()->addHookAfter('Dashboard::getHeadline', function ($event) {
   $event->return = 'Instrumententafel';
 });
 ```
+
+## Customize the styling
+
+Panel styles can be changed by overriding CSS custom properties. Load your own stylesheet from `/site/templates/admin.php`, before the admin controller is included.
+
+```php
+$config->styles->add($config->urls->templates . 'styles/dashboard.css');
+```
+
+```css
+body.Dashboard {
+  --dashboard-card-shadow: none;
+  --dashboard-card-outline: 1px solid #d7dadf;
+  --dashboard-card-border-radius: 8px;
+}
+```
+
+See [Dashboard.css](https://github.com/daun/processwire-dashboard/blob/master/src/Dashboard.css) for all available properties.
